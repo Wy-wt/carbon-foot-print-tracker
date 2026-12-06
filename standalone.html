@@ -2308,7 +2308,7 @@ window.CF = window.CF || {};
         tooltip: {
           trigger: 'item',
           confine: true,
-          backgroundColor: 'rgba(15,23,42,.94)',
+          backgroundColor: 'rgba(12,43,31,.94)',
           borderWidth: 0,
           padding: [8, 12],
           textStyle: { color: '#f8fafc', fontSize: 12 },
@@ -2324,7 +2324,7 @@ window.CF = window.CF || {};
           avoidLabelOverlap: true,
           minAngle: 3,
           itemStyle: { borderColor: '#fff', borderWidth: 3, borderRadius: 6 },
-          label: { show: false },
+          label: { show: true, position: 'inside', color: '#fff', fontSize: 11, fontWeight: 700, formatter: function (p) { return p.percent >= 8 ? p.percent.toFixed(0) + '%' : ''; } },
           labelLine: { show: false },
           emphasis: {
             scale: true,
@@ -2343,7 +2343,7 @@ window.CF = window.CF || {};
     var R = 72, C = 2 * Math.PI * R;
     var offset = 0;
     var svg = '<svg class="fb-donut" viewBox="0 0 200 200" role="img" aria-label="分项占比环形图">' +
-      '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="#f1f5f4" stroke-width="30"/>';
+      '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="#e3ece6" stroke-width="30"/>';
     data.forEach(function (it) {
       var share = total > 0 ? it.kg / total : 0;
       var len = Math.max(0, share * C - 2);
@@ -2372,7 +2372,7 @@ window.CF = window.CF || {};
         tooltip: {
           trigger: 'axis',
           axisPointer: { type: 'shadow' },
-          backgroundColor: 'rgba(15,23,42,.94)',
+          backgroundColor: 'rgba(12,43,31,.94)',
           borderWidth: 0,
           padding: [8, 12],
           textStyle: { color: '#f8fafc', fontSize: 12 },
@@ -2387,7 +2387,7 @@ window.CF = window.CF || {};
           type: 'value',
           max: axisMax,
           splitLine: { lineStyle: { color: '#eef2f0' } },
-          axisLabel: { color: '#94a3b8', fontSize: 10, formatter: function (v) { return (v / 1000) + ' t'; } },
+          axisLabel: { color: '#6b8578', fontSize: 10, formatter: function (v) { return (v / 1000) + ' t'; } },
           axisLine: { show: false },
           axisTick: { show: false }
         },
@@ -2396,7 +2396,7 @@ window.CF = window.CF || {};
           data: rows.map(function (r) { return r.label; }),
           axisTick: { show: false },
           axisLine: { show: false },
-          axisLabel: { color: '#475569', fontSize: 11 }
+          axisLabel: { color: '#35594a', fontSize: 11 }
         },
         series: [{
           type: 'bar',
@@ -2415,7 +2415,7 @@ window.CF = window.CF || {};
             show: true,
             position: 'right',
             distance: 6,
-            color: '#475569',
+            color: '#35594a',
             fontSize: 11,
             fontWeight: 600,
             formatter: function (p) { return (p.value / 1000).toFixed(2) + ' t'; }
@@ -2447,10 +2447,10 @@ window.CF = window.CF || {};
     if (hasLib()) {
       mount(el, {
         backgroundColor: 'transparent',
-        grid: { left: 4, right: 12, top: 14, bottom: 4, containLabel: true },
+        grid: { left: 4, right: 12, top: 30, bottom: 4, containLabel: true },
         tooltip: {
           trigger: 'axis',
-          backgroundColor: 'rgba(15,23,42,.94)',
+          backgroundColor: 'rgba(12,43,31,.94)',
           borderWidth: 0,
           padding: [8, 12],
           textStyle: { color: '#f8fafc', fontSize: 12 },
@@ -2463,13 +2463,13 @@ window.CF = window.CF || {};
           type: 'category',
           data: labels,
           boundaryGap: false,
-          axisLine: { lineStyle: { color: '#e2e8f0' } },
+          axisLine: { lineStyle: { color: '#d3e2da' } },
           axisTick: { show: false },
-          axisLabel: { color: '#94a3b8', fontSize: 10 }
+          axisLabel: { color: '#6b8578', fontSize: 10 }
         },
         yAxis: {
           type: 'value',
-          axisLabel: { color: '#94a3b8', fontSize: 10, formatter: function (v) { return v + ' t'; } },
+          axisLabel: { color: '#6b8578', fontSize: 10, formatter: function (v) { return v + ' t'; } },
           splitLine: { lineStyle: { color: '#eef2f0' } }
         },
         series: [{
@@ -2478,7 +2478,7 @@ window.CF = window.CF || {};
           symbolSize: 7,
           data: values,
           lineStyle: { width: 3, color: '#16a34a' },
-          itemStyle: { color: '#16a34a', borderColor: '#fff', borderWidth: 2 },
+itemStyle: { color: '#16a34a', borderColor: '#fff', borderWidth: 2 }, label: { show: true, position: 'top', distance: 6, color: '#35594a', fontSize: 10, fontWeight: 600, formatter: function (p) { return (p.dataIndex === 0 || p.dataIndex === values.length - 1) ? Number(p.value).toFixed(2) + 't' : ''; } },
           areaStyle: {
             color: {
               type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
@@ -2530,13 +2530,144 @@ window.CF = window.CF || {};
   });
 
   CF.charts = {
-    ensureLib: ensureLib,
+    ensureLib: ensureLib, path: path,
     hasLib: hasLib,
     donut: donut,
     bars: bars,
     line: line
   };
+  /* ---------------- 减排路径图：现状 → 逐项减排 → 目标 ---------------- */
+  /* 三条基准线优先读 factors.js 里的 CF.BENCHMARKS，保证和条形图、等级徽章同源；
+     没有引 factors.js（单独预览）时退回默认值。2026-12-03 改：原先写死在这里，
+     基准线一改，路径图会和条形图对不上。 */
+  function pathBases() {
+    var list = (window.CF && window.CF.BENCHMARKS) || [];
+    if (list.length >= 3) {
+      return list.slice(0, 3).map(function (b) {
+        return {
+          label: String(b.label).replace('巴黎协定目标', '巴黎目标') + ' ' + (b.value / 1000).toFixed(1) + ' t',
+          y: b.value / 1000,
+          color: b.color
+        };
+      });
+    }
+    return [
+      { label: '全国人均 8.0 t', y: 8.0, color: '#f59e0b' },
+      { label: '全球人均 4.7 t', y: 4.7, color: '#0ea5e9' },
+      { label: '巴黎目标 2.0 t', y: 2.0, color: '#16a34a' }
+    ];
+  }
 
+  function path(el, steps, values) {
+    if (!el) return;
+    clear(el);    steps = steps || [];
+    values = values || [];
+    if (!values.length) {
+      el.innerHTML = '<div style="height:100%;display:grid;place-items:center;color:#6b8578;font-size:13px">暂无路径数据</div>';
+      return;
+    }
+
+    var bases = pathBases();
+    var top = Math.max(Math.max.apply(null, values) * 1.15, bases[0].y * 1.08);
+
+    if (hasLib()) {
+      mount(el, {
+        backgroundColor: 'transparent',
+        grid: { left: 12, right: 60, top: 32, bottom: 8, containLabel: true },
+        tooltip: {
+          trigger: 'axis',
+          backgroundColor: 'rgba(12,43,31,.94)',
+          borderWidth: 0,
+          padding: [8, 12],
+          textStyle: { color: '#f8fafc', fontSize: 12 },
+          formatter: function (ps) {
+            var p = ps[0];
+            return '<b>' + p.name + '</b><br/>' + Number(p.value).toFixed(2) + ' 吨 CO₂e';
+          }
+        },
+        xAxis: {
+          type: 'category',
+          data: steps,
+          boundaryGap: false,
+          axisLine: { lineStyle: { color: '#d3e2da' } },
+          axisTick: { show: false },
+          axisLabel: { color: '#6b8578', fontSize: 10, interval: 0 }
+        },
+        yAxis: {
+          type: 'value',
+          min: 0,
+          max: top,
+          name: '吨 / 年',
+          nameTextStyle: { color: '#6b8578', fontSize: 10, padding: [0, 0, 6, 0] },
+          axisLabel: { color: '#6b8578', fontSize: 10 },
+          splitLine: { lineStyle: { color: '#eef2f0' } }
+        },
+        series: [{
+          type: 'line',
+          smooth: true,
+          symbolSize: 8,
+          data: values,
+          lineStyle: { width: 3, color: '#0f874c' },
+          itemStyle: { color: '#0f874c', borderColor: '#fff', borderWidth: 2 },
+          areaStyle: {
+            color: {
+              type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+              colorStops: [
+                { offset: 0, color: 'rgba(15,135,76,.26)' },
+                { offset: 1, color: 'rgba(15,135,76,.03)' }
+              ]
+            }
+          },
+          label: {
+            show: true, position: 'top', distance: 6,
+            color: '#35594a', fontSize: 10, fontWeight: 600,
+            formatter: function (p) { return Number(p.value).toFixed(2) + 't'; }
+          },
+          markLine: {
+            silent: true, symbol: 'none',
+            data: bases.map(function (b) {
+              return {
+                yAxis: b.y,
+                lineStyle: { color: b.color, type: 'dashed', width: 1.2 },
+                label: { formatter: b.label, position: 'insideEndTop', color: b.color, fontSize: 10 }
+              };
+            })
+          }
+        }]
+      });
+      return;
+    }
+
+    /* --- 兜底：手写 SVG --- */
+    var W = 320, H = 180, padL = 34, padR = 12, padT = 12, padB = 26;
+    var n = values.length;
+    function sx(i) { return n <= 1 ? padL : padL + i * (W - padL - padR) / (n - 1); }
+    function sy(v) { return H - padB - (v / top) * (H - padT - padB); }
+
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%" role="img" aria-label="减排路径图">';
+
+    bases.forEach(function (b) {
+      var y = sy(b.y);
+      if (y < padT - 2 || y > H - padB + 2) return;
+      svg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + b.color + '" stroke-width="1" stroke-dasharray="4 4"/>';
+      svg += '<text x="' + (padL - 4) + '" y="' + (y + 3).toFixed(1) + '" font-size="8" fill="' + b.color + '" text-anchor="end">' + b.y.toFixed(1) + '</text>';
+    });
+
+    var pts = values.map(function (v, i) { return [sx(i), sy(v)]; });
+    var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    var area = d + ' L' + pts[n - 1][0].toFixed(1) + ' ' + (H - padB) + ' L' + pts[0][0].toFixed(1) + ' ' + (H - padB) + ' Z';
+    svg += '<path d="' + area + '" fill="rgba(15,135,76,.12)"/>';
+    svg += '<path d="' + d + '" fill="none" stroke="#0f874c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+
+    pts.forEach(function (p, i) {
+      svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.2" fill="#0f874c" stroke="#fff" stroke-width="2"/>';
+      svg += '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] - 8).toFixed(1) + '" font-size="9" fill="#35594a" text-anchor="middle">' + values[i].toFixed(2) + '</text>';
+    });
+
+    svg += '<text x="' + padL + '" y="' + (H - 8) + '" font-size="8" fill="#6b8578">' + (steps[0] || '现状') + ' → ' + (steps[n - 1] || '目标') + '</text>';
+    svg += '</svg>';
+    el.innerHTML = svg;
+  }
 })(window.CF);
 
 </script>
