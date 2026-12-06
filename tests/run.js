@@ -81,11 +81,12 @@ runGroup('七、静态产物自查（只在命令行版执行）', [
   {
     name: '页面上的系数表与代码里的数值一致',
     fn: function () {
+      // 用 String() 保留原始精度（0.129 / 0.0431 / 0.147），避免 toFixed 抹平后与页面不一致
       const expected = [
         String(CF.ELEC_FACTOR),
-        CF.FACTORS.transport.car.factor.toFixed(2),
-        CF.FACTORS.transport.bus.factor.toFixed(3),
-        CF.FACTORS.transport.metro.factor.toFixed(3),
+        String(CF.FACTORS.transport.car.factor),
+        String(CF.FACTORS.transport.bus.factor),
+        String(CF.FACTORS.transport.metro.factor),
         String(CF.DIET.takeoutPerMeal)
       ];
       // 用"数字边界"匹配，避免 0.5 匹配到 0.5703 里的前三位（断言写太松的经典坑）

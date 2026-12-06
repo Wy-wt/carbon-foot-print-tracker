@@ -15,10 +15,13 @@ window.CF = window.CF || {};
     transport: {
       walk:  { key: 'walk',  label: '步行 / 骑行', icon: '🚶', factor: 0.000, note: '不计入直接排放' },
       ebike: { key: 'ebike', label: '电动自行车',  icon: '🛵', factor: 0.007, note: '百公里电耗约 1.2 kWh' },
-      metro: { key: 'metro', label: '地铁',        icon: '🚇', factor: 0.032, note: '城市轨道客运平均' },
-      bus:   { key: 'bus',   label: '公交',        icon: '🚌', factor: 0.045, note: '城市公交客运平均' },
+      // 地铁：CPCD 词条 64111X0082023C（数据时间 2023），43.14 g CO₂e/人·km
+      metro: { key: 'metro', label: '地铁',        icon: '🚇', factor: 0.0431, note: '43.14 g CO₂e/人·km（CPCD）' },
+      // 公交：文献给出 0.035 kg CO₂/km 为“车辆公里”口径，与人·km 不可直接换算，暂沿用 0.045 待人·km 来源确认
+      bus:   { key: 'bus',   label: '公交',        icon: '🚌', factor: 0.045, note: '待人·km 口径确认（车辆公里约 0.035）' },
       taxi:  { key: 'taxi',  label: '打车 / 网约车', icon: '🚕', factor: 0.160, note: '含空驶与调度' },
-      car:   { key: 'car',   label: '燃油私家车',  icon: '🚗', factor: 0.200, note: '百公里油耗约 7 L' },
+      // 私家车：《地理学报》2024（DOI 10.11821/dlxb202411015）表 2，按排量 0.103 / 0.129 / 0.186，此处取中档
+      car:   { key: 'car',   label: '燃油私家车',  icon: '🚗', factor: 0.129, note: '1.6~2.4L 排量档（0.103/0.129/0.186）' },
       ev:    { key: 'ev',    label: '新能源私家车', icon: '🔌', factor: 0.100, note: '百公里电耗 17 kWh' }
     }
   };
@@ -32,12 +35,14 @@ window.CF = window.CF || {};
 
   /* ---------------- 饮食 ---------------- */
   CF.DIET = {
-    // 一次红肉按 150 g 计；混合红肉系数 13.3 kg CO₂e/kg
-    // （牛肉 27、猪肉 6、羊肉 20，按国人消费结构加权）
+    // 一次红肉按 150 g 计。
+    // 混合系数按修正版台账：牛肉 39.7（《中国科学报》转 The Innovation 2022，农场端）、
+    // 猪肉 5.8（同源），按 30% 牛 / 70% 猪 加权 → 0.30×39.7 + 0.70×5.8 = 15.97 kg CO₂e/kg
     perMealKg: 0.15,
-    redMeatFactor: 13.3,
-    // 每次外卖：餐盒 + 包装 + 配送 + 额外食物浪费
-    takeoutPerMeal: 0.45,
+    redMeatFactor: 15.97,
+    // 每次外卖：配送 0.057（npj Urban Sustainability 2024, 4:39）+ 包装约 0.09
+    // 包装一项仍属“存疑”，取旁证区间 0.07~0.15 的中值
+    takeoutPerMeal: 0.147,
     // 基础饮食（主食、蔬菜、蛋奶等）年排放，kg
     base: { plant: 560, balanced: 700, meat: 950 },
     baseLabel: {
@@ -47,8 +52,8 @@ window.CF = window.CF || {};
     }
   };
 
-  // 一次红肉的排放 = 150 g × 13.3 = 2.0 kg（四舍五入后写入系数表）
-  CF.DIET.redMeatPerServing = CF.DIET.perMealKg * CF.DIET.redMeatFactor; // ≈ 1.995
+  // 一次红肉的排放 = 150 g × 15.97 ≈ 2.4 kg（写入系数表）
+  CF.DIET.redMeatPerServing = CF.DIET.perMealKg * CF.DIET.redMeatFactor; // ≈ 2.396
 
   /* ---------------- 消费：kg CO₂e / 元 ---------------- */
   CF.CONSUME = {

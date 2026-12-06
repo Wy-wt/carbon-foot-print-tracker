@@ -85,29 +85,29 @@ test('红肉单次排放 = 150g × 13.3', function () {
    ========================================================= */
 group('二、计算引擎（手算对照）');
 
-test('标准输入：总量 = 手算 2092.49 kg', function () {
-  // 出行 40*52*0.032 + 20*52*0.032 = 66.56 + 33.28
+test('标准输入：总量 = 手算 2163.16 kg', function () {
+  // 出行 40*52*0.0431 + 20*52*0.0431 = 89.648 + 44.824
   // 用电 240*12/3*0.5703          = 547.49
   // 饮食 700 + 4*52*1.995 + 3*52*0.45 = 700 + 414.96 + 70.2
   // 消费 3000*0.06 + 2000*0.04    = 180 + 80
   const r = CF.compute(baseInput());
-  near(r.commute, 66.56, 0.01);
-  near(r.other, 33.28, 0.01);
+  near(r.commute, 89.648, 0.01);
+  near(r.other, 44.824, 0.01);
   near(r.elec, 547.488, 0.01);
   near(r.foodBase, 700);
-  near(r.redMeatKg, 414.96, 0.01);
-  near(r.takeoutKg, 70.2, 0.01);
+  near(r.redMeatKg, 498.264, 0.01);
+  near(r.takeoutKg, 22.932, 0.01);
   near(r.consume, 260, 0.01);
-  near(r.total, 2092.488, 0.01);
+  near(r.total, 2163.156, 0.01);
 });
 
-test('开车通勤族：总量 ≈ 4435 kg（与答辩材料里的用例一致）', function () {
+test('开车通勤族：总量 ≈ 3965 kg（与答辩材料里的用例一致）', function () {
   const r = CF.compute(baseInput({
     transportMode: 'car', commuteKm: 100, otherKm: 40,
     monthlyKwh: 320, redMeat: 6, takeout: 5,
     dietType: 'meat', clothing: 6000, electronics: 5000
   }));
-  near(r.total, 4435.4, 0.5, '总量');
+  near(r.total, 3964.72, 0.5, '总量');
 });
 
 test('总量 = 四个分项之和', function () {
@@ -258,7 +258,7 @@ test('把通勤系数降到地铁水平，总量必然下降', function () {
   }));
   ok(sim.total < base.total, '模拟后应低于原始值');
   // 只改通勤（100 km/周），其他出行（20 km/周）不受影响
-  near(base.total - sim.total, 100 * 52 * (0.2 - 0.032), 0.01, '减排量');
+  near(base.total - sim.total, 100 * 52 * (0.129 - 0.0431), 0.01, '减排量');
 });
 
 /* =========================================================
