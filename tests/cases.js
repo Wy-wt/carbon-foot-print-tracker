@@ -203,6 +203,13 @@ test('常规输入给满 5 条，且按减排量从大到小排', function () {
   }));
   const list = CF.suggestions(r);
   ok(list.length === 5, '应有 5 条建议，实际 ' + list.length);
+  // 每条建议都要能说出出处（并入 B2 规则表后新增的约束）
+  list.forEach(function (s) {
+    ok(!!s.rule && !!s.source, '建议「' + s.title + '」缺少规则 id 或台账出处');
+  });
+  const exp = CF.explainSuggestions(r);
+  ok(exp.length === list.length, 'explainSuggestions 条数与 suggestions 不一致');
+  ok(exp.every(function (e) { return e.formula; }), '有建议缺少计算公式');
   for (let i = 1; i < list.length; i++) {
     ok(list[i].kg <= list[i - 1].kg, '第 ' + i + ' 条没有按降序排列');
   }

@@ -431,6 +431,7 @@
         (it.hot ? '<span class="sug-tag hot">重点</span>' : '') +
         '</p>' +
         '<p class="sug-desc">' + it.desc + '</p>' +
+        (it.source ? '<p class="sug-src">出处：' + it.source + '</p>' : '') +
         '</div>' +
         '<div class="sug-save"><b>- ' + CF.fmt(it.kg) + '</b>kg / 年</div>' +
         '</li>';

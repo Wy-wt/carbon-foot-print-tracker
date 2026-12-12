@@ -1354,3 +1354,11 @@ a:hover { text-decoration: underline; }
   border-color: var(--danger);
   box-shadow: 0 0 0 3px rgba(225, 29, 72, .12);
 }
+
+/* 建议的台账出处（来自 B2 建议规则表） */
+.sug-src {
+  font-size: .72rem;
+  color: var(--faint);
+  margin-top: 5px;
+  letter-spacing: .01em;
+}
