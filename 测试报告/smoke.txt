@@ -1,0 +1,9 @@
+部署冒烟检查 2026-12-10 19:10:22
+base=https://carbonfootcalculator.netlify.app
+/                          200 22891B 0.801608s
+index.html                 200 22891B 0.763717s
+assets/css/style.css       200 39477B 0.898102s
+assets/js/app.js           200 36171B 0.924996s
+assets/js/factors.js       200 5770B 0.858684s
+assets/js/engine.js        200 10532B 0.686892s
+assets/js/charts.js        200 17440B 0.823536s
